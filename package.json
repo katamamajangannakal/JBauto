@@ -1,0 +1,19 @@
+{
+  "name": "jbauto",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web npm:dev:api npm:dev:web",
+    "dev:api": "cargo run --locked -p dealer-api",
+    "dev:web": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace frontend && cargo build --release --locked",
+    "preview": "cargo run --release --locked -p dealer-api",
+    "test": "cargo test --locked && npm test --workspace frontend && cargo build --locked && node --test backend/tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

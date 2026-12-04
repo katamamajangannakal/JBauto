@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env.local
+.dealer-state.sqlite*
+/local-files/
+/target/
+.env
+.env.*.local

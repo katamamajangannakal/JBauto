@@ -1,0 +1,15 @@
+/* Selected control tokens from the AppleCN apple registry style. */
+:root {
+  --label: rgb(255 255 255);
+  --label-2: rgb(235 235 245 / 0.6);
+  --separator: rgb(84 84 88 / 0.6);
+  --fill-3: rgb(118 118 128 / 0.24);
+  --system-blue: rgb(0 145 255);
+  --radius: 0.625rem;
+  --accent-color: var(--system-blue);
+  --ring: var(--accent-color);
+  --input: var(--fill-3);
+  --border: var(--separator);
+  --destructive: var(--system-red);
+  --muted-foreground: var(--label-2);
+}

@@ -1,0 +1,8 @@
+[workspace]
+members = ["backend"]
+resolver = "2"
+
+[profile.dev.package.scrypt]
+opt-level = 3
+[profile.dev.package.salsa20]
+opt-level = 3

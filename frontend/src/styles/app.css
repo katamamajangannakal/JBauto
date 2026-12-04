@@ -1,0 +1,601 @@
+@import "tailwindcss";
+@import "./apple.css";
+
+@theme inline {
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-primary: var(--ink);
+  --color-primary-foreground: white;
+}
+
+:root {
+  font-family: "Inter Variable", sans-serif;
+  --paper: #fafaf7;
+  --ink: #232d26;
+  --muted: #566158;
+  --line: #d7dbd2;
+  --sage: #e2e8d9;
+  --accent: #354d38;
+  --display: "Instrument Serif", Georgia, serif;
+  --ring: #446844;
+  --input: #abb4a7;
+  --muted-foreground: #69736a;
+  --destructive: #a12e2e;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 300px;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+:where(button, input):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.app {
+  width: min(100%, 1560px);
+  padding: 0 clamp(20px, 4.5vw, 72px);
+  margin: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.topbar,
+footer,
+.top-brand,
+.brand,
+.help,
+footer span,
+.remember,
+.dialog-title,
+.workspace-title,
+th button {
+  display: flex;
+  align-items: center;
+}
+.topbar,
+footer {
+  justify-content: space-between;
+  gap: 12px;
+}
+.topbar {
+  min-height: 84px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  gap: 10px;
+}
+.brand img,
+.loading img {
+  filter: brightness(0);
+}
+.brand img {
+  width: 36px;
+  height: 32px;
+  object-fit: contain;
+}
+.brand span {
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 660;
+  letter-spacing: 0.16em;
+  color: #18211b;
+}
+.brand small {
+  display: block;
+  margin-top: 6px;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.27em;
+}
+.brand-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--line);
+  margin-inline: 20px;
+}
+.workspace-name,
+.help,
+footer {
+  color: var(--muted);
+  font-size: 13px;
+}
+.help {
+  padding: 8px 0 8px 12px;
+  gap: 8px;
+}
+.help:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.login-layout {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-block: 32px;
+}
+.login-stack {
+  width: min(100%, 440px);
+}
+.forgot-link {
+  display: block;
+  margin: 4px auto 0;
+  padding-inline: 12px;
+}
+.form-panel {
+  width: 100%;
+  padding: clamp(24px, 4vw, 40px);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.form-panel .brand {
+  margin-bottom: 32px;
+}
+.form-panel h1,
+.loading h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 0.98;
+}
+.form-panel h1 {
+  font-size: clamp(44px, 5vw, 56px);
+  letter-spacing: -0.025em;
+}
+.intro {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 35ch;
+  margin: 12px 0 28px;
+}
+.field-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 550;
+  margin-bottom: 8px;
+}
+.field input {
+  width: 100%;
+  height: 48px;
+  border-radius: 8px;
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--input);
+  padding: 0 16px;
+  font-size: 15px;
+  box-shadow: none;
+}
+.password-label {
+  margin-top: 20px;
+}
+.password-field {
+  position: relative;
+}
+.password-field input {
+  padding-right: 48px;
+}
+.reveal {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  display: grid;
+  width: 40px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--muted);
+}
+.reveal:hover {
+  background: var(--paper);
+}
+.login-error {
+  margin-bottom: 12px;
+}
+.field input[aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+.remember {
+  width: fit-content;
+  gap: 8px;
+  margin: 16px 0 24px;
+  min-height: 24px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.remember input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.enter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  padding-inline: 20px;
+  background: var(--accent);
+  color: white;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.enter:hover {
+  background: #293e2c;
+}
+.error {
+  color: var(--destructive);
+  font-size: 13px;
+  margin-top: 8px;
+}
+.review-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.text-action {
+  color: var(--accent);
+  font-weight: 550;
+  font-size: 13px;
+  min-height: 44px;
+  text-underline-offset: 3px;
+}
+.text-action:hover,
+.text-action:focus-visible {
+  text-decoration: underline;
+}
+.back-action {
+  display: block;
+  margin: 8px auto 0;
+}
+.recovery-submit {
+  margin-top: 24px;
+}
+.form-panel h1:focus {
+  outline: none;
+}
+.review {
+  max-width: 520px;
+}
+.review h2 {
+  margin-bottom: 4px;
+}
+.review p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.review .error {
+  color: var(--destructive);
+}
+.review-actions {
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.review-actions button {
+  min-height: 44px;
+}
+
+footer {
+  min-height: 60px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+footer span {
+  gap: 8px;
+}
+dialog {
+  margin: auto;
+  padding: 24px;
+  width: min(420px, 92vw);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+dialog::backdrop {
+  background: #141d166e;
+}
+.dialog-title {
+  justify-content: space-between;
+  gap: 16px;
+}
+.dialog-title h2,
+.surface h2 {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.dialog-title button {
+  padding: 8px;
+}
+dialog p {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.loading {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 48px 16px;
+}
+.loading img {
+  width: 48px;
+}
+.loading h1 {
+  font-size: 44px;
+}
+.progress-track {
+  width: 160px;
+  height: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.progress-track i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: 32px;
+  padding-block: 36px;
+}
+.workspace aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 16px;
+  border-right: 1px solid var(--line);
+}
+.workspace aside button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  color: var(--muted);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.workspace aside button:hover,
+tbody tr:hover {
+  background: #f1f3ed;
+}
+.workspace aside button[aria-current] {
+  background: var(--sage);
+  color: var(--ink);
+}
+.workspace-title {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.workspace-title p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.workspace h1 {
+  font-family: var(--display);
+  font-size: clamp(36px, 4vw, 56px);
+  line-height: 1.08;
+}
+.demo {
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 20px;
+}
+.surface {
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(16px, 2vw, 32px);
+}
+.surface h2 {
+  margin-bottom: 16px;
+}
+.chart {
+  width: 100%;
+  height: 248px;
+  font-size: 13px;
+}
+.overview table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+.overview th,
+.overview td {
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.overview tr:last-child td {
+  border: 0;
+}
+th button {
+  color: var(--muted);
+  font-size: 12px;
+  gap: 4px;
+}
+.calendar {
+  --fc-border-color: var(--line);
+  --fc-today-bg-color: #f1f4eb;
+  --fc-page-bg-color: white;
+  --fc-button-bg-color: var(--accent);
+  --fc-button-border-color: var(--accent);
+  --fc-event-bg-color: var(--accent);
+  --fc-event-border-color: var(--accent);
+  font-size: 13px;
+}
+.calendar .fc .fc-toolbar-title {
+  font-size: 20px;
+  margin: 0;
+}
+@media (max-width: 1040px) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .topbar {
+    min-height: 68px;
+  }
+  .brand-divider {
+    margin-inline: 12px;
+  }
+  .brand img {
+    width: 28px;
+  }
+  .brand span {
+    font-size: 15px;
+  }
+  .brand small {
+    font-size: 7px;
+  }
+  .workspace {
+    display: block;
+    padding-block: 20px;
+  }
+  .workspace aside {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    margin-bottom: 24px;
+  }
+  .workspace aside button {
+    width: auto;
+    min-height: 44px;
+    padding: 8px;
+  }
+  .nav-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
+@media (max-width: 520px) {
+  .app {
+    min-height: 100dvh;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .login-layout {
+    padding: max(24px, env(safe-area-inset-top)) 4px max(24px, env(safe-area-inset-bottom));
+  }
+  .form-panel {
+    padding: 12px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .form-panel .brand {
+    margin-bottom: 28px;
+  }
+  .intro {
+    margin-bottom: 24px;
+  }
+  .field input {
+    font-size: 16px;
+    height: 52px;
+  }
+  .reveal {
+    inset: 4px 4px 4px auto;
+    width: 44px;
+  }
+  .remember {
+    min-height: 44px;
+    margin: 6px 0 14px;
+    font-size: 14px;
+  }
+  .enter {
+    height: 52px;
+    font-size: 16px;
+  }
+  .overview th,
+  .overview td {
+    padding: 10px 4px;
+    font-size: 13px;
+  }
+  .overview th button {
+    min-height: 32px;
+  }
+  .calendar .fc-toolbar {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .calendar .fc-event-title {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 440px) {
+  .top-brand {
+    min-width: 0;
+  }
+  .workspace-name {
+    font-size: 11px;
+  }
+  .help {
+    font-size: 12px;
+  }
+  .brand {
+    gap: 6px;
+  }
+  .brand-divider {
+    margin-inline: 8px;
+  }
+  footer {
+    font-size: 11px;
+  }
+  .calendar {
+    padding: 8px;
+    font-size: 10px;
+  }
+  .calendar .fc .fc-toolbar-title {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

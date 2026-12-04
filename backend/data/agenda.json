@@ -1,0 +1,8 @@
+[
+  { "id": "JD-001", "date": "2026-12-03", "title": "Test drive", "model": "VF 7" },
+  { "id": "JD-002", "date": "2026-12-04", "title": "Vehicle handover", "model": "VF 5" },
+  { "id": "JD-003", "date": "2026-12-08", "title": "Test drive", "model": "VF 3" },
+  { "id": "JD-004", "date": "2026-12-10", "title": "Test drive", "model": "VF 7" },
+  { "id": "JD-005", "date": "2026-12-12", "title": "Vehicle handover", "model": "VF 7" },
+  { "id": "JD-006", "date": "2026-12-14", "title": "Vehicle handover", "model": "VF 3" }
+]
