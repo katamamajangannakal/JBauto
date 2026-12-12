@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>Laporan penjualan</h1><article><h2>Jumlah SPK per sales</h2>{% for row in rows %}<p>{{ row.sales__username }} ? {{ row.jumlah }} SPK</p>{% empty %}<p>Belum ada SPK.</p>{% endfor %}<a href="/ekspor/">Unduh berkas SPK (CSV)</a></article>{% endblock %}
