@@ -1,0 +1,1 @@
+{% for p in pending %}<div class="row"><div class="row-text"><strong>{{ p.pembeli }}</strong><span>{{ p.sales }} · {{ p.tanggal }}</span></div>{% if user.is_staff %}<form method="post" action="{% url 'approve' p.pk %}">{% csrf_token %}<button class="btn primary sm">Setujui</button></form>{% endif %}</div>{% empty %}<div class="empty">Belum ada pengajuan.</div>{% endfor %}

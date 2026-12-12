@@ -1,4 +1,7 @@
 from django import forms
+from django.core.paginator import Paginator
+from django.db.models import Case, Count, Q, Value, When
+from django.http import StreamingHttpResponse
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -17,7 +20,31 @@ def home(request):
     q=request.GET.get("q","").strip()
     if q:
         orders=orders.filter(pembeli__icontains=q)
-    return render(request,"home.html",{"orders":orders,"pending":scope(request,Pengajuan).filter(spk__isnull=True),"q":q})
+    missing = Q(hp="") | Q(alamat="") | Q(pemilik_stnk="") | Q(unit="") | Q(estimasi__isnull=True)
+    status = Case(
+        When(~Q(alasan_batal=""), then=Value("Batal")),
+        When(diserahkan__isnull=False, then=Value("Diserahkan")),
+        When(nomor_order__isnull=False, then=Value("Menunggu penyerahan")),
+        When(missing, then=Value("Data kurang")), default=Value("Siap diperiksa"),
+    )
+    pending = scope(request,Pengajuan).filter(spk__isnull=True).order_by("-pk")
+    view = request.GET.get("view")
+    context = {"q":q, "pending_count":pending.count()}
+    if view in ("berkas","pengajuan"):
+        page = Paginator(orders if view=="berkas" else pending.select_related("sales"),50).get_page(request.GET.get("page"))
+        context.update(page=page,orders=page if view=="berkas" else [],pending=page if view=="pengajuan" else [])
+    else:
+        statuses = dict(orders.order_by().annotate(label=status).values("label").annotate(n=Count("pk")).values_list("label","n"))
+        context.update(
+            orders=orders[:5],total=sum(statuses.values()),pending=pending.select_related("sales")[:5],
+            ready=statuses.get("Siap diperiksa",0),delivery=statuses.get("Menunggu penyerahan",0),
+            archive=orders.filter(diserahkan__isnull=False,alasan_batal="").exclude(arsip__jenis="BASTKB").count(),
+            statuses=statuses,sales_counts=dict(orders.order_by().values("sales__username").annotate(n=Count("pk")).values_list("sales__username","n")),
+            followup=orders.filter(missing,nomor_order__isnull=True,diserahkan__isnull=True,alasan_batal="")[:5],
+            followup_count=statuses.get("Data kurang",0),
+        )
+    return render(request,"home.html",context)
+
 
 @login_required
 @require_POST
@@ -105,7 +132,8 @@ def download(request,pk):
 @login_required
 def agenda(request):
     rows=scope(request,Spk).exclude(rencana_penyerahan=None).filter(diserahkan=None,alasan_batal="").order_by("rencana_penyerahan","pk")
-    return render(request,"agenda.html",{"rows":rows})
+    page=Paginator(rows,50).get_page(request.GET.get("page"))
+    return render(request,"agenda.html",{"rows":page,"page":page})
 
 @login_required
 def laporan(request):
@@ -116,12 +144,14 @@ def laporan(request):
 @login_required
 def export(request):
     import csv
-    response=HttpResponse(content_type="text/csv; charset=utf-8")
-    response["Content-Disposition"]='attachment; filename="berkas-spk.csv"'
-    response.write("\ufeff")
-    writer=csv.writer(response)
-    writer.writerow(["SPK","Pembeli","Sales","Status","Order","VIN","Rencana penyerahan"])
-    for item in scope(request,Spk).select_related("sales").order_by("pk"):
-        cells=[item.nomor,item.pembeli,item.sales.username,item.status,item.nomor_order,item.vin,item.rencana_penyerahan]
-        writer.writerow(["'"+v if isinstance(v,str) and v.lstrip().startswith(("=","+","-","@")) else v for v in cells])
-    return response
+    class Buffer:
+        def write(self, text):
+            return text
+
+    def rows():
+        writer=csv.writer(Buffer())
+        yield "\ufeff"+writer.writerow(["SPK","Pembeli","Sales","Status","Order","VIN","Rencana penyerahan"])
+        for item in scope(request,Spk).select_related("sales").order_by("pk").iterator(chunk_size=1000):
+            cells=[item.nomor,item.pembeli,item.sales.username,item.status,item.nomor_order,item.vin,item.rencana_penyerahan]
+            yield writer.writerow(["'"+v if isinstance(v,str) and v.lstrip().startswith(("=","+","-","@")) else v for v in cells])
+    return StreamingHttpResponse(rows(),content_type="text/csv; charset=utf-8",headers={"Content-Disposition":'attachment; filename="berkas-spk.csv"'})

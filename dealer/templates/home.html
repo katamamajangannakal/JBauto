@@ -1,1 +1,86 @@
-{% extends 'base.html' %}{% block content %}<h1>Berkas SPK</h1><nav><a href="{% url 'create' %}">{% if user.is_staff %}Buat SPK{% else %}Ajukan SPK{% endif %}</a>{% if user.is_superuser %}<a href="/akun/">Kelola akun</a>{% endif %}</nav><article><h2>Menunggu persetujuan</h2>{% for p in pending %}<p>{{ p.pembeli }} ? {{ p.sales }}{% if user.is_staff %}<form method="post" action="{% url 'approve' p.pk %}">{% csrf_token %}<button>Setujui {{ p.pembeli }}</button></form>{% endif %}</p>{% empty %}<p>Belum ada pengajuan.</p>{% endfor %}</article><article><form method="get"><label>Cari pembeli <input name="q" value="{{ q }}"></label><button>Cari</button></form>{% for item in orders %}<p><a href="{% url 'detail' item.pk %}">{{ item.nomor }} ? {{ item.pembeli }}</a> ? {{ item.status }} ? {{ item.sales }}</p>{% empty %}<p>Belum ada SPK yang cocok.</p>{% endfor %}</article>{% endblock %}
+{% extends 'base.html' %}{% block body %}{% if request.GET.view == 'berkas' or request.GET.view == 'pengajuan' %}<div class="view-head"><h1>{% if request.GET.view == 'berkas' %}Berkas SPK{% else %}Pengajuan sales{% endif %}</h1><div class="head-actions"><a class="btn ghost" href="/ekspor/">Ekspor CSV</a><a class="btn primary" href="/buat/">{% if user.is_staff %}Buat SPK{% else %}Ajukan SPK{% endif %}</a></div></div><article class="card">{% if request.GET.view == 'berkas' %}<div class="table-wrap"><table><thead><tr><th>No. SPK</th><th>Pemesan</th><th>Sales</th><th>Status</th><th>Order DMS</th><th>Detail</th></tr></thead><tbody>{% include "order_rows.html" with rows=orders %}</tbody></table></div>{% else %}{% include "submissions.html" %}{% endif %}</article>{% else %}<section class="view active" id="view-ringkasan">
+          <div class="view-head">
+            <div>
+              <h1>Ringkasan</h1>
+            </div>
+          </div>
+
+          <article class="card hero">
+            <div class="hero-copy">
+              <span class="pill">Antrean admin</span>
+              <h2><span data-ready-count>{{ ready }}</span> berkas siap <span class="muted-h">diinput ke DMS</span></h2>
+              <p class="muted hero-sub">Data wajib lengkap. Salin per kolom sesuai urutan VinFast DMS, lalu catat nomor order.</p>
+              <div class="queue">
+                <button class="q-item red" data-goto="berkas" data-status="Siap input DMS">
+                  <strong data-queue="siap">{{ ready }}</strong><span>Siap input DMS</span>
+                </button>
+                <button class="q-item blue" data-goto="berkas" data-status="Menunggu penyerahan">
+                  <strong data-queue="serah">{{ delivery }}</strong><span>Menunggu penyerahan</span>
+                </button>
+                <button class="q-item amber" data-goto="berkas" data-status="BASTKB perlu diarsipkan">
+                  <strong data-queue="bast">{{ archive }}</strong><span>BASTKB perlu diarsipkan</span>
+                </button>
+              </div>
+            </div>
+            <div class="hero-art">
+              <svg viewBox="0 0 300 280" aria-hidden="true"><use href="#art-v"/></svg>
+            </div>
+          </article>
+
+          <div class="grid two">
+            <article class="card">
+              <div class="card-head">
+                <h3>Status SPK</h3>
+                <span class="chip dim-soft" data-spk-total-chip>{{ total }} total</span>
+              </div>
+              <div class="donut-wrap">
+                <div class="donut" id="statusDonut" role="img" aria-label="Status SPK">
+                  <span><strong data-spk-total>{{ total }}</strong><small>SPK</small></span>
+                </div>
+                <ul class="chart-legend" id="statusLegend">{% for label,count in statuses.items %}<li>{{ label }} · {{ count }}</li>{% empty %}<li>Belum ada SPK.</li>{% endfor %}</ul>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h3>SPK per sales</h3>
+                <span class="chip dim-soft" data-spk-total-chip>{{ total }} total</span>
+              </div>
+              <div class="hbar-list" id="salesBars">{% for name,count in sales_counts.items %}<p>{{ name }} · {{ count }} SPK</p>{% empty %}<p class="muted">Belum ada transaksi.</p>{% endfor %}</div>
+            </article>
+          </div>
+
+          <div class="grid home-grid">
+            <article class="card">
+              <div class="card-head">
+                <h3>Pengajuan sales</h3>
+                <span class="chip amber-soft"><span data-sub-count>{{ pending_count }}</span> menunggu</span>
+              </div>
+              <div class="rows">{% include "submissions.html" %}</div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h3>Tindak lanjut</h3>
+                <span class="chip red-soft">{{ followup_count }} item</span>
+              </div>
+              <ul class="todo-list">{% for o in followup %}<li><a href="/spk/{{ o.pk }}/">{{ o.nomor }} · {{ o.status }}</a></li>{% empty %}<li>Belum ada tindak lanjut.</li>{% endfor %}</ul>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>Berkas SPK terbaru</h3>
+              <button class="link" data-goto="berkas">Lihat semua<svg class="ic"><use href="#i-chevron"/></svg></button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>No. SPK</th><th>Pemesan</th><th>Sales</th><th>Status</th><th>Order DMS</th><th class="t-right">Detail</th></tr>
+                </thead>
+                <tbody>{% include "order_rows.html" with rows=orders|slice:":5" %}</tbody>
+              </table>
+            </div>
+          </article>
+
+          </section>{% endif %}{% include "pagination.html" %}{% endblock %}

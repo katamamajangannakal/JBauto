@@ -1,1 +1,47 @@
-{% load static %}<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dealer VinFast ? JB Auto</title><link rel="stylesheet" href="{% static 'dealer.css' %}"><body><header><a href="/"><img src="{% static 'jb-auto-logo.svg' %}" alt="JB Auto"></a><strong>Dealer VinFast</strong>{% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>{{ user.username }} ? Keluar</button></form>{% endif %}</header>{% if user.is_authenticated %}<nav class="dealer-nav" aria-label="Navigasi dealer"><a href="/">Berkas SPK</a><a href="/agenda/">Kalender</a><a href="/laporan/">Laporan</a></nav>{% endif %}<main>{% block content %}{% endblock %}</main></body></html>
+{% extends 'frame.html' %}{% load static %}{% block screen %}<div class="app" id="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-full" id="brandFullLogo" src="{% static 'jb-auto-logo-white.svg' %}" alt="JB Auto · Jembatan Baru Auto">
+      <span class="brand-logo brand-tile brand-mark"><img src="{% static 'jb-auto-mark.svg' %}" alt=""></span>
+      <span class="brand-sub">VinFast Sriwijaya</span>
+    </div>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="/" class="nav-item" data-view="ringkasan" aria-label="Overview"><svg class="ic"><use href="#i-home"/></svg><span>Overview</span></a>
+      <a href="/?view=berkas" class="nav-item" data-view="berkas" aria-label="SPK Files"><svg class="ic"><use href="#i-file"/></svg><span>SPK Files</span></a>
+      <a href="/?view=pengajuan" class="nav-item" data-view="pengajuan" aria-label="Submissions"><svg class="ic"><use href="#i-inbox"/></svg><span>Submissions</span><span class="nav-badge" data-sub-count>{{ pending_count|default:0 }}</span></a>
+      <a href="/laporan/" class="nav-item" data-view="laporan" aria-label="Reports"><svg class="ic"><use href="#i-chart"/></svg><span>Reports</span></a>
+      <a href="/agenda/" class="nav-item" data-view="kalender" aria-label="Calendar"><svg class="ic"><use href="#i-calendar"/></svg><span>Calendar</span></a>
+      {% if user.is_superuser %}<a href="/akun/" class="nav-item" data-view="pengaturan" aria-label="Settings"><svg class="ic"><use href="#i-settings"/></svg><span>Settings</span></a>{% endif %}
+    </nav>
+    <div class="sidebar-foot">
+      <span class="foot-avatar">{{ user.username|slice:":2"|upper }}</span>
+      <div class="foot-text">
+        <div class="foot-name">{{ user.username }}</div>
+        <div class="foot-status">{% if user.is_staff %}Admin{% else %}Sales{% endif %} · JB Sriwijaya</div>
+      </div>
+      <form method="post" action="/keluar/">{% csrf_token %}<button class="icon-btn foot-logout" id="logoutBtn" aria-label="Keluar" title="Keluar">
+        <svg class="ic"><use href="#i-logout"/></svg>
+      </button></form>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn side-toggle" id="sidebarToggle" aria-pressed="false" aria-label="Sembunyikan sidebar" title="Sembunyikan sidebar">
+        <svg class="ic" aria-hidden="true"><use href="#i-panel"/></svg>
+      </button>
+      <form class="search" action="/"><input type="hidden" name="view" value="berkas">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input name="q" value="{{ q }}" id="searchInput" type="text" placeholder="Cari SPK, order, nama, VIN…" aria-label="Cari berkas">
+      </form>
+      <div class="top-actions">
+        <span class="top-date" id="topDate">{% now "d M Y H:i" %}</span>
+
+        <button class="icon-btn" id="appTheme" aria-pressed="false" aria-label="Aktifkan tema terang" title="Ganti tema">
+          <svg class="ic" aria-hidden="true"><use id="appThemeIcon" href="#i-sun"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="wrap">{% block body %}<section class="portal-page">{% block content %}{% endblock %}</section>{% endblock %}</div></div></main></div>{% endblock %}
